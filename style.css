@@ -1,0 +1,518 @@
+@import url('https://fonts.googleapis.com/css2?family=Reem+Kufi&family=Amiri&display=swap');
+
+body {
+    text-align: center;
+    font-family: 'Amiri', serif;
+    background-color: #f8f9fa;
+    transition: background-color 0.3s, color 0.3s;
+    margin-top: 60px;
+}
+
+.fixed-message {
+    background-color: #e3f2fd;
+    padding: 10px;
+    margin: 10px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+input, select, button {
+    padding: 8px;
+    margin: 5px;
+    border-radius: 5px;
+    font-family: 'Amiri', serif;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th, td {
+    border: 1px solid #007bff;
+    padding: 6px;
+    text-align: center;
+}
+
+th {
+    background-color: #bbdefb;
+}
+
+#dark-mode {
+    cursor: pointer;
+    font-size: 24px;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+}
+
+.dark-mode {
+    background-color: #121212;
+    color: white;
+}
+
+#header-info {
+    background-color: #f8f9fa;
+    padding: 10px;
+    font-weight: bold;
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+#time-info {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 14px;
+    font-weight: bold;
+    background-color: #f8f9fa;
+    padding: 5px 12px;
+    border-radius: 15px;
+    width: auto;
+}
+
+/* Dark Mode Styles */
+body.dark-mode {
+    background-color: #1a1a1a;
+    color: #ffffff;
+}
+
+body.dark-mode .fixed-message {
+    background-color: #2d2d2d;
+    color: #ffffff;
+    border: 1px solid #404040;
+}
+
+body.dark-mode #header-info {
+    background-color: #2d2d2d;
+    color: #ffffff;
+}
+
+body.dark-mode #time-info {
+    background-color: #2d2d2d;
+    color: #ffffff;
+    border: 1px solid #404040;
+}
+
+body.dark-mode table {
+    background-color: #2d2d2d;
+    border-color: #404040;
+}
+
+body.dark-mode th {
+    background-color: #404040;
+    color: #ffffff;
+    border-color: #505050;
+}
+
+body.dark-mode td {
+    border-color: #404040;
+    color: #ffffff;
+}
+
+body.dark-mode input,
+body.dark-mode select {
+    background-color: #2d2d2d;
+    color: #ffffff;
+    border: 1px solid #404040;
+}
+
+body.dark-mode input:focus,
+body.dark-mode select:focus {
+    outline: 1px solid #666;
+    border-color: #666;
+}
+
+body.dark-mode button {
+    background-color: #404040;
+    color: #ffffff;
+    border: 1px solid #505050;
+}
+
+body.dark-mode button:hover {
+    background-color: #505050;
+}
+
+/* Keep edit and delete buttons colored in dark mode */
+body.dark-mode .edit-btn {
+    background-color: #28a745;
+    color: white;
+    border: 1px solid #1e7e34;
+}
+
+body.dark-mode .edit-btn:hover {
+    background-color: #218838;
+}
+
+body.dark-mode .delete-btn {
+    background-color: #dc3545;
+    color: white;
+    border: 1px solid #c82333;
+}
+
+body.dark-mode .delete-btn:hover {
+    background-color: #c82333;
+}
+
+body.dark-mode a {
+    color: #66b3ff;
+}
+
+body.dark-mode tr:hover {
+    background-color: #383838;
+}
+
+/* Dark mode toggle button */
+#dark-mode {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 10px 15px;
+    font-size: 1.5em;
+    cursor: pointer;
+    background: none;
+    border: none;
+    z-index: 1000;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+body.dark-mode #dark-mode {
+    color: #ffffff;
+    background-color: #2d2d2d;
+}
+
+#dark-mode:hover {
+    transform: scale(1.1);
+}
+
+/* File input styling for dark mode */
+body.dark-mode input[type="file"] {
+    background-color: #2d2d2d;
+    color: #ffffff;
+    border: 1px solid #404040;
+    padding: 5px;
+}
+
+/* Excel buttons styling in dark mode */
+body.dark-mode button[onclick*="Excel"] {
+    background-color: #1a5928;
+    border-color: #134420;
+}
+
+body.dark-mode button[onclick*="Excel"]:hover {
+    background-color: #246c35;
+}
+
+/* Pagination Styles */
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin: 20px 0;
+    padding: 10px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+}
+
+.pagination button {
+    padding: 8px 15px;
+    border: 1px solid #007bff;
+    background-color: #fff;
+    color: #007bff;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.pagination button:hover:not([disabled]) {
+    background-color: #007bff;
+    color: #fff;
+}
+
+.pagination button[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+    border-color: #ccc;
+}
+
+.pagination span {
+    padding: 8px 15px;
+    color: #666;
+}
+
+.total-items {
+    font-weight: bold;
+    color: #28a745;
+}
+
+/* تحسين أداء الجدول */
+#excelTable {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 20px;
+    table-layout: fixed;
+}
+
+#excelTable th,
+#excelTable td {
+    padding: 8px;
+    text-align: center;
+    border: 1px solid #ddd;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#excelTable th {
+    background-color: #f8f9fa;
+    font-weight: bold;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+#excelTable tbody tr:nth-child(even) {
+    background-color: #f8f9fa;
+}
+
+#excelTable tbody tr:hover {
+    background-color: #e9ecef;
+}
+
+/* تحسين أزرار التعديل والحذف */
+.edit-btn, .delete-btn {
+    padding: 5px 10px;
+    margin: 0 3px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.edit-btn {
+    background-color: #28a745;
+    color: white;
+}
+
+.delete-btn {
+    background-color: #dc3545;
+    color: white;
+}
+
+.edit-btn:hover {
+    background-color: #218838;
+}
+
+.delete-btn:hover {
+    background-color: #c82333;
+}
+
+/* Dark Mode Support for Pagination */
+body.dark-mode .pagination {
+    background-color: #2d2d2d;
+}
+
+body.dark-mode .pagination button {
+    background-color: #404040;
+    border-color: #505050;
+    color: #ffffff;
+}
+
+body.dark-mode .pagination button:hover:not([disabled]) {
+    background-color: #505050;
+}
+
+body.dark-mode .pagination span {
+    color: #ffffff;
+}
+
+body.dark-mode .total-items {
+    color: #28a745;
+}
+
+/* تحسين الأداء في الوضع الليلي */
+body.dark-mode #excelTable th {
+    background-color: #404040;
+}
+
+body.dark-mode #excelTable tbody tr:nth-child(even) {
+    background-color: #2d2d2d;
+}
+
+body.dark-mode #excelTable tbody tr:hover {
+    background-color: #383838;
+}
+
+/* تحسينات للهاتف المحمول */
+@media screen and (max-width: 768px) {
+    body {
+        margin-top: 80px;
+        font-size: 14px;
+    }
+
+    .form-row {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px;
+    }
+
+    .form-row input,
+    .form-row select,
+    .form-row button {
+        width: 100%;
+        margin: 5px 0;
+    }
+
+    #excelTable {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    #excelTable th,
+    #excelTable td {
+        min-width: 120px;
+        max-width: 200px;
+        padding: 8px 4px;
+    }
+
+    .pagination {
+        flex-wrap: wrap;
+        gap: 5px;
+        padding: 5px;
+    }
+
+    .pagination button {
+        padding: 6px 10px;
+        font-size: 14px;
+    }
+
+    .pagination span {
+        width: 100%;
+        text-align: center;
+        order: -1;
+    }
+
+    .edit-btn, .delete-btn {
+        padding: 4px 8px;
+        margin: 2px;
+        font-size: 12px;
+    }
+
+    #time-info {
+        width: 90%;
+        font-size: 12px;
+        top: 5px;
+    }
+
+    #dark-mode {
+        top: 10px;
+        right: 10px;
+        padding: 8px;
+        font-size: 1.2em;
+    }
+
+    .fixed-message {
+        margin: 5px;
+        padding: 5px;
+        font-size: 12px;
+    }
+
+    #header-info {
+        font-size: 14px;
+        padding: 5px;
+    }
+
+    /* تحسين عرض أزرار الاستيراد والتصدير */
+    button[onclick*="Excel"] {
+        width: calc(50% - 10px);
+        margin: 5px;
+        padding: 8px 4px;
+        font-size: 12px;
+    }
+
+    /* تحسين حقل البحث */
+    #searchInput {
+        width: calc(100% - 50px);
+        margin: 5px;
+    }
+
+    /* تحسين عرض الملفات المرفقة */
+    #excelTable td:nth-child(5) {
+        max-width: 100px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* تحسين عرض أعمدة الجدول */
+    #excelTable td:nth-child(1) { min-width: 150px; } /* الاسم */
+    #excelTable td:nth-child(2) { min-width: 100px; } /* رقم الأضبارة */
+    #excelTable td:nth-child(3) { min-width: 120px; } /* الملاحظات */
+    #excelTable td:nth-child(4) { min-width: 100px; } /* العنوان الوظيفي */
+    #excelTable td:nth-child(5) { min-width: 80px; }  /* ملفات مرفقة */
+    #excelTable td:nth-child(6) { min-width: 100px; } /* إجراءات */
+}
+
+/* تحسين التمرير في الجداول الكبيرة */
+.table-container {
+    position: relative;
+    overflow-x: auto;
+    overflow-y: visible;
+    margin: 20px 0;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* تحسين أداء التمرير */
+* {
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+}
+
+/* تحسينات نتائج البحث */
+.search-summary {
+    background-color: #e3f2fd;
+    color: #0d47a1;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 4px;
+    text-align: center;
+    font-weight: bold;
+}
+
+body.dark-mode .search-summary {
+    background-color: #1a237e;
+    color: #ffffff;
+}
+
+/* تمييز نتائج البحث */
+.match-start {
+    background-color: #e8f5e9;
+    font-weight: bold;
+}
+
+.match-word {
+    background-color: #f1f8e9;
+    font-weight: bold;
+}
+
+.match-partial {
+    background-color: #f5f5f5;
+}
+
+body.dark-mode .match-start {
+    background-color: #1b5e20;
+}
+
+body.dark-mode .match-word {
+    background-color: #2e7d32;
+}
+
+body.dark-mode .match-partial {
+    background-color: #1a1a1a;
+}

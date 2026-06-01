@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<!-- saved from url=(0032)https://jet-spiky-wax.glitch.me/ -->
+<html lang="ar"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الأضابير - قسم تربية هيت</title>
+    <link rel="stylesheet" href="./تطبيق اضابيري_files/style.css">
+    <!-- Load XLSX with defer -->
+    <script defer="" src="./تطبيق اضابيري_files/xlsx.full.min.js.تنزيل"></script>
+    <script defer="" src="./تطبيق اضابيري_files/script.js.تنزيل"></script>
+    <!-- Primary CDN -->
+    <script src="./تطبيق اضابيري_files/xlsx.full.min.js.تنزيل"></script>
+    <!-- Fallback CDNs -->
+    <script>
+        if(typeof XLSX === 'undefined') {
+            var script = document.createElement('script');
+            script.src = 'https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js';
+            document.head.appendChild(script);
+        }
+        if(typeof XLSX === 'undefined') {
+            var script = document.createElement('script');
+            script.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+            document.head.appendChild(script);
+        }
+    </script>
+</head>
+<body class="">
+
+    <div id="time-info">٨‏/٤‏/٢٠٢٥ ٧:٤٠:٤٤ م</div>
+
+    <div class="fixed-message">
+        <p>مرحبًا بك في تطبيق إدارة الأضابير</p>
+        <p>شكرًا لمطور التطبيق عبدالرحمن عامر، بالتعاون مع فريق A.Z</p>
+        <p>شكرًا لموظفي قسم تربية هيت على الفرصة</p>
+    </div>
+
+    <div id="header-info">
+        <span>تم إنشاء التطبيق بفخر بأيادي عراقية شابة</span>
+    </div>
+
+    <div id="dark-mode" style="transform: scale(1);">🌙</div>
+
+    <div>
+        <input type="text" id="searchInput" placeholder="ابحث عن اسم..." oninput="searchData()">
+        <button onclick="searchData()">🔍</button>
+    </div>
+
+    <input type="file" id="excelFileInput" accept=".xlsx, .xls">
+    <button onclick="importExcel()">📂 استيراد البيانات</button>
+    <button onclick="exportToExcel()">📤 تصدير إلى Excel</button>
+
+    <div class="form-row">
+        <h3>إضافة أسماء جديدة</h3>
+        <input type="text" id="new-name" placeholder="الاسم الثلاثي">
+        <input type="text" id="new-file-number" placeholder="رقم الأضبارة">
+        <input type="text" id="new-notes" placeholder="الملاحظات (اختياري)">
+        <select id="new-job-title">
+            <option value="مدرس">مدرس</option>
+            <option value="معلم">معلم</option>
+            <option value="موظف">موظف</option>
+        </select>
+        <input type="file" id="new-file-upload" accept=".pdf, .jpg, .jpeg, .png">
+        <button onclick="addNewName()">إضافة</button>
+    </div>
+
+    <table id="excelTable">
+        <thead>
+            <tr>
+                <th>الاسم</th>
+                <th>رقم الأضبارة</th>
+                <th>الملاحظات</th>
+                <th>العنوان الوظيفي</th>
+                <th>ملفات مرفقة</th>
+                <th>إجراءات</th>
+            </tr>
+        </thead>
+        <tbody><tr data-original-index="0">
+            <td>اسماء جاسم حمد</td>
+            <td>140</td>
+            <td></td>
+            <td>مدرس</td>
+            <td><a href="https://jet-spiky-wax.glitch.me/#" target="_blank">عرض الملف</a></td>
+            <td>
+                <button onclick="editEntry(0)" class="edit-btn" title="تعديل">✏️</button>
+                <button onclick="deleteEntry(0)" class="delete-btn" title="حذف">🗑️</button>
+            </td>
+        </tr><tr data-original-index="1">
+            <td>ابتسام قدوري مرزوك</td>
+            <td>109</td>
+            <td>نقلت الى الفلوجه62789/21/12/2021</td>
+            <td>مدرس</td>
+            <td><a href="https://jet-spiky-wax.glitch.me/#" target="_blank">عرض الملف</a></td>
+            <td>
+                <button onclick="editEntry(1)" class="edit-btn" title="تعديل">✏️</button>
+                <button onclick="deleteEntry(1)" class="delete-btn" title="حذف">🗑️</button>
+            </td>
+        </tr><tr data-original-index="2">
+            <td>ابتهاج احسان حردان</td>
+            <td>210</td>
+            <td>تعيين جديد 2017</td>
+            <td>مدرس</td>
+            <td><a href="https://jet-spiky-wax.glitch.me/#" target="_blank">عرض الملف</a></td>
+            <td>
+                <button onclick="editEntry(2)" class="edit-btn" title="تعديل">✏️</button>
+                <button onclick="deleteEntry(2)" class="delete-btn" title="حذف">🗑️</button>
+            </td>
+        </tr><tr data-original-index="3">
+            <td>ابتهاج علي سليمان</td>
+            <td>169</td>
+            <td></td>
+            <td>مدرس</td>
+            <td><a href="https://jet-spiky-wax.glitch.me/#" target="_blank">عرض الملف</a></td>
+            <td>
+                <button onclick="editEntry(3)" class="edit-btn" title="تعديل">✏️</button>
+                <button onclick="deleteEntry(3)" class="delete-btn" title="حذف">🗑️</button>
+            </td>
+        </tr><tr data-original-index="4">
+            <td>ابراهيم بنيان شريمط</td>
+            <td>73</td>
+            <td></td>
+            <td>مدرس</td>
+            <td><a href="https://jet-spiky-wax.glitch.me/#" target="_blank">عرض الملف</a></td>
+            <td>
+                <button onclick="editEntry(4)" class="edit-btn" title="تعديل">✏️</button>
+                <button onclick="deleteEntry(4)" class="delete-btn" title="حذف">🗑️</button>
+            </td>
+        </tr><tr data-original-index="5">
+            <td>ابراهيم خليل محمود</td>
+            <td>163</td>
+            <td></td>
+            <td>مدرس</td>
+            <td><a href="https://jet-spiky-wax.glitch.me/#" target="_blank">عرض الملف</a></td>
+            <td>
+                <button onclick="editEntry(5)" class="edit-btn" title="تعديل">✏️</button>
+                <button onclick="deleteEntry(5)" class="delete-btn" title="حذف">🗑️</button>
+            </td>
+        </tr><tr data-original-index="6">
+            <td>ابراهيم خليل ابراهيم</td>
+            <td>129</td>
+            <td></td>
+            <td>مدرس</td>
+            <td><a href="https://jet-spiky-wax.glitch.me/#" target="_blank">عرض الملف</a></td>
+            <td>
+                <button onclick="editEntry(6)" class="edit-btn" title="تعديل">✏️</button>
+                <button onclick="deleteEntry(6)" class="delete-btn" title="حذف">🗑️</button>
+            </td>
+        </tr><tr data-original-index="7">
+            <td>ابراهيم رافع خريسان</td>
+            <td>88</td>
+            <td>متوفي/تم تسليم الاضبارة بيد(اسماعيل عكاب جاسم)موظف الموارد البشريه</td>
+            <td>مدرس</td>
+            <td><a href="https://jet-spiky-wax.glitch.me/#" target="_blank">عرض الملف</a></td>
+            <td>
+                <button onclick="editEntry(7)" class="edit-btn" title="تعديل">✏️</button>
+                <button onclick="deleteEntry(7)" class="delete-btn" title="حذف">🗑️</button>
+            </td>
+        </tr><tr data-original-index="8">
+            <td>ابراهيم شايش ابراهيم</td>
+            <td>99</td>
+            <td></td>
+            <td>مدرس</td>
+            <td><a href="https://jet-spiky-wax.glitch.me/#" target="_blank">عرض الملف</a></td>
+            <td>
+                <button onclick="editEntry(8)" class="edit-btn" title="تعديل">✏️</button>
+                <button onclick="deleteEntry(8)" class="delete-btn" title="حذف">🗑️</button>
+            </td>
+        </tr><tr data-original-index="9">
+            <td>ابراهيم عبد الكريم عداي</td>
+            <td>74</td>
+            <td>متوفي/ارسلت للتقاعد4319/26/1/2020</td>
+            <td>مدرس</td>
+            <td><a href="https://jet-spiky-wax.glitch.me/#" target="_blank">عرض الملف</a></td>
+            <td>
+                <button onclick="editEntry(9)" class="edit-btn" title="تعديل">✏️</button>
+                <button onclick="deleteEntry(9)" class="delete-btn" title="حذف">🗑️</button>
+            </td>
+        </tr><tr data-original-index="10">
+            <td>ابراهيم محمود عبد المنعم</td>
+            <td>147</td>
+            <td></td>
+            <td>مدرس</td>
+            <td><a href="https://jet-spiky-wax.glitch.me/#" target="_blank">عرض الملف</a></td>
+            <td>
+                <button onclick="editEntry(10)" class="edit-btn" title="تعديل">✏️</button>
+                <button onclick="deleteEntry(10)" class="delete-btn" title="حذف">🗑️</button>
+            </td>
+        </tr><tr data-original-index="11">
+            <td>ابراهيم مقبل ياسين</td>
+            <td>6</td>
+            <td></td>
+            <td>مدرس</td>
+            <td><a href="https://jet-spiky-wax.glitch.me/#" target="_blank">عرض الملف</a></td>
+            <td>
+                <button onclick="editEntry(11)" class="edit-btn" title="تعديل">✏️</button>
+                <button onclick="deleteEntry(11)" class="delete-btn" title="حذف">🗑️</button>
+            </td>
+        </tr><tr data-original-index="12">
+            <td>ابي حميد كطة</td>
+            <td>82</td>
+            <td>ارسلت للتقاعد31076/1/8/2022</td>
+            <td>مدرس</td>
+            <td><a href="https://jet-spiky-wax.glitch.me/#" target="_blank">عرض الملف</a></td>
+            <td>
+                <button onclick="editEntry(12)" class="edit-btn" title="تعديل">✏️</button>
+                <button onclick="deleteEntry(12)" class="delete-btn" title="حذف">🗑️</button>
+            </td>
+        </tr><tr data-original-index="13">
+            <td>اثمار فيصل ندا</td>
+            <td>199</td>
+            <td>نقلت الى بغدادالرصافه2/43182/17/10/2021</td>
+            <td>مدرس</td>
+            <td><a href="https://jet-spiky-wax.glitch.me/#" target="_blank">عرض الملف</a></td>
+            <td>
+                <button onclick="editEntry(13)" class="edit-btn" title="تعديل">✏️</button>
+                <button onclick="deleteEntry(13)" class="delete-btn" title="حذف">🗑️</button>
+            </td>
+        </tr><tr data-original-index="14">
+            <td>اثير جاسم محمد</td>
+            <td>156</td>
+            <td></td>
+            <td>مدرس</td>
+            <td><a href="https://jet-spiky-wax.glitch.me/#" target="_blank">عرض الملف</a></td>
+            <td>
+                <button onclick="editEntry(14)" class="edit-btn" title="تعديل">✏️</button>
+                <button onclick="deleteEntry(14)" class="delete-btn" title="حذف">🗑️</button>
+            </td>
+        </tr><tr data-original-index="15">
+            <td>اثير عبد الستار منصور</td>
+            <td>193</td>
+            <td></td>
+            <td>مدرس</td>
+            <td><a href="https://jet-spiky-wax.glitch.me/#" target="_blank">عرض الملف</a></td>
+            <td>
+                <button onclick="editEntry(15)" class="edit-btn" title="تعديل">✏️</button>
+                <button onclick="deleteEntry(15)" class="delete-btn" title="حذف">🗑️</button>
+            </td>
+        </tr><tr data-original-index="16">
+            <td>اثير محمد ابراهيم</td>
+            <td>86</td>
+            <td></td>
+            <td>مدرس</td>
+            <td><a href="https://jet-spiky-wax.glitch.me/#" target="_blank">عرض الملف</a></td>
+            <td>
+                <button onclick="editEntry(16)" class="edit-btn" title="تعديل">✏️</button>
+                <button onclick="deleteEntry(16)" class="delete-btn" title="حذف">🗑️</button>
+            </td>
+        </tr><tr data-original-index="17">
+            <td>احسان صالح حامد</td>
+            <td>67</td>
+            <td></td>
+            <td>مدرس</td>
+            <td><a href="https://jet-spiky-wax.glitch.me/#" target="_blank">عرض الملف</a></td>
+            <td>
+                <button onclick="editEntry(17)" class="edit-btn" title="تعديل">✏️</button>
+                <button onclick="deleteEntry(17)" class="delete-btn" title="حذف">🗑️</button>
+            </td>
+        </tr><tr data-original-index="18">
+            <td>احسان ناصر محمد</td>
+            <td>181</td>
+            <td>تعين جديد2011</td>
+            <td>مدرس</td>
+            <td><a href="https://jet-spiky-wax.glitch.me/#" target="_blank">عرض الملف</a></td>
+            <td>
+                <button onclick="editEntry(18)" class="edit-btn" title="تعديل">✏️</button>
+                <button onclick="deleteEntry(18)" class="delete-btn" title="حذف">🗑️</button>
+            </td>
+        </tr><tr data-original-index="19">
+            <td>احقاف صادق محمود</td>
+            <td>87</td>
+            <td></td>
+            <td>مدرس</td>
+            <td><a href="https://jet-spiky-wax.glitch.me/#" target="_blank">عرض الملف</a></td>
+            <td>
+                <button onclick="editEntry(19)" class="edit-btn" title="تعديل">✏️</button>
+                <button onclick="deleteEntry(19)" class="delete-btn" title="حذف">🗑️</button>
+            </td>
+        </tr></tbody>
+    </table><div id="pagination" class="pagination">
+        <button onclick="changePage(1)" disabled="">
+            ⏮️ الأول
+        </button>
+        <button onclick="changePage(0)" disabled="">
+            ◀️ السابق
+        </button>
+        <span>الصفحة 1 من 389</span>
+        <button onclick="changePage(2)">
+            التالي ▶️
+        </button>
+        <button onclick="changePage(389)">
+            الأخير ⏭️
+        </button>
+        <span class="total-items">إجمالي السجلات: 7761</span>
+    </div>
+
+
+</body></html>

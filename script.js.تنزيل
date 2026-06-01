@@ -1,0 +1,574 @@
+let allData = JSON.parse(localStorage.getItem('allData')) || [];
+let isXLSXLoaded = false;
+
+// إضافة متغيرات للتصفح
+let currentPage = 1;
+const itemsPerPage = 20;
+let filteredDataCache = null;
+
+document.addEventListener("DOMContentLoaded", function() {
+    displayTable(allData);
+    updateTime();
+    checkXLSXLibrary();
+    setupDarkMode();
+});
+
+function checkXLSXLibrary() {
+    let attempts = 0;
+    const maxAttempts = 50; // 5 seconds total
+
+    let checkInterval = setInterval(() => {
+        if (typeof XLSX !== 'undefined') {
+            isXLSXLoaded = true;
+            clearInterval(checkInterval);
+            console.log('XLSX library loaded successfully');
+            return;
+        }
+
+        attempts++;
+        if (attempts >= maxAttempts) {
+            clearInterval(checkInterval);
+            console.error('Failed to load XLSX library');
+            alert('حدث خطأ في تحميل مكتبة Excel. يرجى تحديث الصفحة أو المحاولة لاحقاً');
+        }
+    }, 100);
+}
+
+function saveDataToLocalStorage() {
+    localStorage.setItem('allData', JSON.stringify(allData));
+}
+
+function displayTable(data, page = 1) {
+    const tbody = document.querySelector("#excelTable tbody");
+    const fragment = document.createDocumentFragment();
+    
+    // حساب نطاق البيانات للصفحة الحالية
+    const startIndex = (page - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    const paginatedData = data.slice(startIndex, endIndex);
+    
+    // عرض البيانات للصفحة الحالية فقط
+    paginatedData.forEach((entry, index) => {
+        const row = document.createElement('tr');
+        // استخدام الفهرس الأصلي إذا كان موجوداً، وإلا استخدام الفهرس الحالي
+        const actualIndex = entry.originalIndex !== undefined ? entry.originalIndex : startIndex + index;
+        
+        row.innerHTML = `
+            <td>${entry["الاسم"] || ''}</td>
+            <td>${entry["رقم الأضبارة"] || ''}</td>
+            <td>${entry["الملاحظات"] || ''}</td>
+            <td>${entry["العنوان الوظيفي"] || 'موظف'}</td>
+            <td>${entry["ملف"] ? `<a href="${entry["ملف"]}" target="_blank">عرض الملف</a>` : '-'}</td>
+            <td>
+                <button onclick="editEntry(${actualIndex})" class="edit-btn" title="تعديل">✏️</button>
+                <button onclick="deleteEntry(${actualIndex})" class="delete-btn" title="حذف">🗑️</button>
+            </td>
+        `;
+        
+        // إضافة data attribute للفهرس الأصلي
+        row.dataset.originalIndex = actualIndex;
+        
+        // تمييز الصف إذا كان قيد التعديل
+        const editingIndex = parseInt(localStorage.getItem('editingIndex'));
+        if (editingIndex === actualIndex) {
+            row.classList.add('selected-row');
+        }
+        
+        fragment.appendChild(row);
+    });
+    
+    tbody.innerHTML = '';
+    tbody.appendChild(fragment);
+    
+    // تحديث أزرار التصفح
+    updatePagination(data.length);
+}
+
+function updatePagination(totalItems) {
+    const totalPages = Math.ceil(totalItems / itemsPerPage);
+    const paginationContainer = document.getElementById('pagination');
+    
+    if (!paginationContainer) {
+        // إنشاء حاوية التصفح إذا لم تكن موجودة
+        const container = document.createElement('div');
+        container.id = 'pagination';
+        container.className = 'pagination';
+        document.querySelector('#excelTable').insertAdjacentElement('afterend', container);
+    }
+    
+    const html = `
+        <button onclick="changePage(1)" ${currentPage === 1 ? 'disabled' : ''}>
+            ⏮️ الأول
+        </button>
+        <button onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>
+            ◀️ السابق
+        </button>
+        <span>الصفحة ${currentPage} من ${totalPages}</span>
+        <button onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>
+            التالي ▶️
+        </button>
+        <button onclick="changePage(${totalPages})" ${currentPage === totalPages ? 'disabled' : ''}>
+            الأخير ⏭️
+        </button>
+        <span class="total-items">إجمالي السجلات: ${totalItems}</span>
+    `;
+    
+    document.getElementById('pagination').innerHTML = html;
+}
+
+function changePage(newPage) {
+    currentPage = newPage;
+    const dataToShow = filteredDataCache || allData;
+    displayTable(dataToShow, currentPage);
+}
+
+function editEntry(index) {
+    // التأكد من أن الفهرس صحيح
+    const entry = allData[index];
+    if (!entry) {
+        alert("لم يتم العثور على السجل المطلوب");
+        return;
+    }
+    
+    // تخزين الفهرس والصفحة الحالية للتعديل
+    localStorage.setItem('editingIndex', index);
+    localStorage.setItem('editingPage', currentPage);
+    
+    // تعبئة النموذج بالبيانات
+    document.getElementById("new-name").value = entry["الاسم"] || '';
+    document.getElementById("new-file-number").value = entry["رقم الأضبارة"] || '';
+    document.getElementById("new-notes").value = entry["الملاحظات"] || '';
+    document.getElementById("new-job-title").value = entry["العنوان الوظيفي"] || 'موظف';
+    
+    // تغيير نص زر الإضافة إلى تحديث
+    const addButton = document.querySelector('.form-row button');
+    addButton.textContent = "تحديث";
+    addButton.onclick = () => updateEntry(index);
+    
+    // إضافة زر إلغاء
+    if (!document.getElementById('cancelEdit')) {
+        const cancelButton = document.createElement('button');
+        cancelButton.id = 'cancelEdit';
+        cancelButton.textContent = "إلغاء التعديل";
+        cancelButton.onclick = resetForm;
+        cancelButton.className = 'cancel-btn';
+        addButton.parentNode.insertBefore(cancelButton, addButton.nextSibling);
+    }
+    
+    // تمييز جميع الصفوف التي تمثل نفس السجل
+    const rows = document.querySelectorAll('#excelTable tbody tr');
+    rows.forEach(row => {
+        row.classList.remove('selected-row');
+        if (row.dataset.originalIndex === index.toString()) {
+            row.classList.add('selected-row');
+        }
+    });
+    
+    // التمرير إلى النموذج على الهاتف
+    if (window.innerWidth <= 768) {
+        document.querySelector(".form-row").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+}
+
+function updateEntry(index) {
+    const nameInput = document.getElementById("new-name");
+    const fileNumberInput = document.getElementById("new-file-number");
+    const notesInput = document.getElementById("new-notes");
+    const jobTitleInput = document.getElementById("new-job-title");
+    const fileInput = document.getElementById("new-file-upload");
+
+    // التحقق من الحقول المطلوبة
+    if (!nameInput.value.trim() || !fileNumberInput.value.trim()) {
+        alert("يرجى ملء الحقول المطلوبة (الاسم ورقم الأضبارة)");
+        return;
+    }
+
+    const editingIndex = parseInt(localStorage.getItem('editingIndex'));
+    if (isNaN(editingIndex)) {
+        alert("حدث خطأ في التعديل. يرجى المحاولة مرة أخرى");
+        return;
+    }
+
+    const newFile = fileInput.files[0];
+    const fileURL = newFile ? URL.createObjectURL(newFile) : allData[editingIndex]["ملف"];
+
+    // تحديث البيانات
+    allData[editingIndex] = {
+        "الاسم": nameInput.value.trim(),
+        "رقم الأضبارة": fileNumberInput.value.trim(),
+        "الملاحظات": notesInput.value.trim(),
+        "العنوان الوظيفي": jobTitleInput.value,
+        "ملف": fileURL
+    };
+
+    // حفظ البيانات
+    saveDataToLocalStorage();
+    
+    // تحديث البيانات المفلترة إذا كانت موجودة
+    if (filteredDataCache) {
+        const searchValue = document.getElementById("searchInput").value.toLowerCase().trim();
+        searchData(searchValue, true); // تحديث نتائج البحث مع الحفاظ على الفهارس
+    }
+    
+    // إعادة تعيين النموذج
+    resetForm();
+    
+    // تحديث العرض
+    const dataToShow = filteredDataCache || allData;
+    displayTable(dataToShow, currentPage);
+    
+    // تمييز السجل المحدث
+    setTimeout(() => {
+        const rows = document.querySelectorAll('#excelTable tbody tr');
+        rows.forEach(row => {
+            if (row.dataset.originalIndex === editingIndex.toString()) {
+                row.style.backgroundColor = '#e8f5e9';
+                row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(() => {
+                    row.style.backgroundColor = '';
+                }, 2000);
+            }
+        });
+    }, 100);
+}
+
+function resetForm() {
+    // مسح الحقول
+    document.getElementById("new-name").value = '';
+    document.getElementById("new-file-number").value = '';
+    document.getElementById("new-notes").value = '';
+    document.getElementById("new-file-upload").value = '';
+    
+    // إعادة تعيين زر الإضافة
+    const addButton = document.querySelector('.form-row button');
+    addButton.textContent = "إضافة";
+    addButton.onclick = addNewName;
+    
+    // إزالة زر الإلغاء
+    const cancelButton = document.getElementById('cancelEdit');
+    if (cancelButton) {
+        cancelButton.remove();
+    }
+    
+    // إزالة التمييز من الصفوف
+    const rows = document.querySelectorAll('#excelTable tbody tr');
+    rows.forEach(row => row.classList.remove('selected-row'));
+    
+    // مسح مؤشرات التعديل
+    localStorage.removeItem('editingIndex');
+    localStorage.removeItem('editingPage');
+}
+
+function addNewName() {
+    const nameInput = document.getElementById("new-name");
+    const fileNumberInput = document.getElementById("new-file-number");
+    const notesInput = document.getElementById("new-notes");
+    const jobTitleInput = document.getElementById("new-job-title");
+    const fileInput = document.getElementById("new-file-upload");
+
+    // التحقق من الحقول المطلوبة
+    if (!nameInput.value.trim() || !fileNumberInput.value.trim()) {
+        alert("يرجى ملء الحقول المطلوبة (الاسم ورقم الأضبارة)");
+        return;
+    }
+
+    const newFile = fileInput.files[0];
+    const fileURL = newFile ? URL.createObjectURL(newFile) : '#';
+
+    // إضافة السجل الجديد
+    allData.push({
+        "الاسم": nameInput.value.trim(),
+        "رقم الأضبارة": fileNumberInput.value.trim(),
+        "الملاحظات": notesInput.value.trim(),
+        "العنوان الوظيفي": jobTitleInput.value,
+        "ملف": fileURL
+    });
+
+    // حفظ وتحديث
+    saveDataToLocalStorage();
+    resetForm();
+    
+    // الانتقال إلى الصفحة الأخيرة لرؤية السجل الجديد
+    currentPage = Math.ceil(allData.length / itemsPerPage);
+    displayTable(allData, currentPage);
+    
+    // تمرير إلى السجل الجديد
+    const rows = document.querySelectorAll('#excelTable tbody tr');
+    const lastRow = rows[rows.length - 1];
+    if (lastRow) {
+        lastRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        lastRow.style.backgroundColor = '#e8f5e9';
+        setTimeout(() => {
+            lastRow.style.backgroundColor = '';
+        }, 2000);
+    }
+}
+
+function deleteEntry(index) {
+    const entry = allData[index];
+    if (!entry) {
+        alert("لم يتم العثور على السجل المطلوب");
+        return;
+    }
+
+    if (confirm(`هل أنت متأكد من حذف سجل "${entry["الاسم"]}"؟`)) {
+        allData.splice(index, 1);
+        saveDataToLocalStorage();
+        
+        // تحديث البيانات المفلترة إذا كانت موجودة
+        if (filteredDataCache) {
+            filteredDataCache = filteredDataCache.filter(item => 
+                item.originalIndex !== index
+            ).map(item => ({
+                ...item,
+                originalIndex: item.originalIndex > index ? item.originalIndex - 1 : item.originalIndex
+            }));
+        }
+        
+        // إعادة ضبط التصفح إذا كانت الصفحة الحالية فارغة
+        const dataToShow = filteredDataCache || allData;
+        const maxPages = Math.ceil(dataToShow.length / itemsPerPage);
+        if (currentPage > maxPages) {
+            currentPage = maxPages || 1;
+        }
+        
+        displayTable(dataToShow, currentPage);
+    }
+}
+
+function searchData(value = null, keepCurrentPage = false) {
+    const searchValue = value || document.getElementById("searchInput").value.toLowerCase().trim();
+    
+    if (!searchValue) {
+        filteredDataCache = null;
+        if (!keepCurrentPage) currentPage = 1;
+        displayTable(allData, currentPage);
+        return;
+    }
+    
+    // تحسين البحث مع ترتيب النتائج
+    filteredDataCache = allData.map((entry, originalIndex) => {
+        const name = entry["الاسم"]?.toLowerCase() || '';
+        const fileNumber = entry["رقم الأضبارة"]?.toString() || '';
+        const notes = entry["الملاحظات"]?.toLowerCase() || '';
+        const jobTitle = entry["العنوان الوظيفي"]?.toLowerCase() || '';
+        
+        // حساب درجة المطابقة
+        let matchScore = 0;
+        const searchWords = searchValue.split(' ');
+        
+        // البحث في الاسم
+        if (name.startsWith(searchValue)) {
+            matchScore = 100; // أعلى درجة للمطابقة في بداية الاسم
+        } else if (name.includes(` ${searchValue}`)) {
+            matchScore = 80; // درجة عالية للمطابقة في بداية أي كلمة
+        } else if (name.includes(searchValue)) {
+            matchScore = 60; // درجة أقل للمطابقة في أي مكان
+        }
+        
+        // البحث في رقم الأضبارة
+        if (fileNumber.includes(searchValue)) {
+            matchScore = Math.max(matchScore, 90);
+        }
+        
+        // البحث في الملاحظات والعنوان الوظيفي
+        if (notes.includes(searchValue)) matchScore = Math.max(matchScore, 40);
+        if (jobTitle.includes(searchValue)) matchScore = Math.max(matchScore, 30);
+        
+        return {
+            ...entry,
+            originalIndex,
+            matchScore
+        };
+    }).filter(entry => entry.matchScore > 0) // حذف النتائج غير المطابقة
+    .sort((a, b) => {
+        // ترتيب حسب درجة المطابقة (تنازلياً)
+        return b.matchScore - a.matchScore;
+    });
+    
+    if (!keepCurrentPage) currentPage = 1;
+    
+    if (filteredDataCache.length === 0) {
+        // إذا لم يتم العثور على نتائج، أظهر رسالة
+        const tbody = document.querySelector("#excelTable tbody");
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" style="text-align: center; padding: 20px;">
+                    لا توجد نتائج تطابق البحث: "${searchValue}"
+                </td>
+            </tr>
+        `;
+        updatePagination(0);
+    } else {
+        displayTable(filteredDataCache, currentPage);
+        
+        // إزالة ملخص البحث السابق إذا وجد
+        const existingSummary = document.querySelector('.search-summary');
+        if (existingSummary) {
+            existingSummary.remove();
+        }
+    }
+}
+
+function importExcel() {
+    if (!isXLSXLoaded) {
+        alert("جاري تحميل مكتبة Excel... يرجى المحاولة مرة أخرى بعد بضع ثوان");
+        return;
+    }
+
+    let file = document.getElementById("excelFileInput").files[0];
+
+    if (!file) {
+        alert("يرجى اختيار ملف Excel");
+        return;
+    }
+
+    let reader = new FileReader();
+    reader.readAsBinaryString(file);
+
+    reader.onload = function(event) {
+        try {
+            let workbook = XLSX.read(event.target.result, { type: "binary" });
+            let sheet = workbook.Sheets[workbook.SheetNames[0]];
+            let rawData = XLSX.utils.sheet_to_json(sheet);
+            
+            if (rawData.length === 0) {
+                alert("الملف فارغ أو لا يحتوي على بيانات صالحة");
+                return;
+            }
+
+            console.log('Raw Excel Data:', rawData); // Debug log
+
+            // Map the Excel data to our Arabic keys
+            const jsonData = rawData.map(row => {
+                console.log('Processing row:', row); // Debug log
+
+                // Try to get the name from various possible column headers
+                let name = '';
+                if (row['الاسم']) name = row['الاسم'];
+                else if (row['اسم']) name = row['اسم'];
+                else if (row['Name']) name = row['Name'];
+                else if (row['name']) name = row['name'];
+                else if (row['الإسم']) name = row['الإسم'];
+                else {
+                    // If no matching column found, try to get the first non-empty value
+                    const firstKey = Object.keys(row)[0];
+                    if (firstKey) name = row[firstKey];
+                }
+
+                // Get file number similarly
+                let fileNumber = '';
+                if (row['رقم الاضبارة']) fileNumber = row['رقم الاضبارة'];
+                else if (row['رقم الأضبارة']) fileNumber = row['رقم الأضبارة'];
+                else if (row['FileNumber']) fileNumber = row['FileNumber'];
+                else if (row['file_number']) fileNumber = row['file_number'];
+
+                const notes = String(row["الملاحظات"] || row["Notes"] || row["notes"] || '');
+                const jobTitle = String(row["العنوان الوظيفي"] || row["JobTitle"] || row["job_title"] || 'موظف');
+
+                const entry = {
+                    "الاسم": String(name || '').trim(),
+                    "رقم الأضبارة": String(fileNumber || '').trim(),
+                    "الملاحظات": String(notes || '').trim(),
+                    "العنوان الوظيفي": String(jobTitle || '').trim() || 'موظف',
+                    "ملف": '#'
+                };
+
+                console.log('Processed entry:', entry); // Debug log
+                return entry;
+            });
+
+            // Filter out any rows where both name and file number are empty
+            const validData = jsonData.filter(entry => {
+                const hasName = entry["الاسم"].length > 0;
+                const hasFileNumber = entry["رقم الأضبارة"].length > 0;
+                return hasName || hasFileNumber;
+            });
+
+            if (validData.length === 0) {
+                alert("لم يتم العثور على بيانات صالحة في الملف");
+                return;
+            }
+
+            console.log('Valid data to be imported:', validData); // Debug log
+
+            allData = validData;
+            saveDataToLocalStorage();
+            displayTable(allData);
+            alert(`تم استيراد ${validData.length} سجل بنجاح`);
+            document.getElementById("excelFileInput").value = ''; // Clear the file input
+        } catch (error) {
+            console.error('Error importing Excel:', error);
+            console.error('Error details:', error.message); // Additional error details
+            alert("حدث خطأ أثناء قراءة الملف. تأكد من أن الملف بتنسيق Excel صحيح.");
+        }
+    };
+
+    reader.onerror = function(error) {
+        console.error('File reading error:', error);
+        alert("حدث خطأ أثناء قراءة الملف");
+    };
+}
+
+function exportToExcel() {
+    if (!isXLSXLoaded) {
+        alert("جاري تحميل مكتبة Excel... يرجى المحاولة مرة أخرى بعد بضع ثوان");
+        return;
+    }
+
+    if (allData.length === 0) {
+        alert("لا توجد بيانات للتصدير");
+        return;
+    }
+
+    try {
+        let ws = XLSX.utils.json_to_sheet(allData);
+        let wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Data");
+        XLSX.writeFile(wb, `الأضابير_${new Date().toLocaleDateString('ar-EG')}.xlsx`);
+    } catch (error) {
+        console.error('Error exporting to Excel:', error);
+        alert("حدث خطأ أثناء تصدير البيانات إلى Excel");
+    }
+}
+
+function updateTime() {
+    const timeElement = document.getElementById("time-info");
+    setInterval(() => {
+        const now = new Date();
+        // Update only if the time has changed
+        const newTime = now.toLocaleString("ar-EG");
+        if (timeElement.textContent !== newTime) {
+            timeElement.textContent = newTime;
+        }
+    }, 1000);
+}
+
+function setupDarkMode() {
+    const darkModeToggle = document.getElementById('dark-mode');
+    
+    // Check if dark mode was previously enabled
+    const isDarkMode = localStorage.getItem('darkMode') === 'true';
+    
+    // Apply initial dark mode state
+    if (isDarkMode) {
+        document.body.classList.add('dark-mode');
+        darkModeToggle.textContent = '☀️';
+    } else {
+        darkModeToggle.textContent = '🌙';
+    }
+
+    // Toggle dark mode on click
+    darkModeToggle.addEventListener('click', () => {
+        document.body.classList.toggle('dark-mode');
+        const isDark = document.body.classList.contains('dark-mode');
+        localStorage.setItem('darkMode', isDark);
+        darkModeToggle.textContent = isDark ? '☀️' : '🌙';
+        
+        // Add animation effect
+        darkModeToggle.style.transform = 'scale(1.2)';
+        setTimeout(() => {
+            darkModeToggle.style.transform = 'scale(1)';
+        }, 200);
+    });
+}
